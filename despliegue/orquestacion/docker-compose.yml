@@ -3,7 +3,7 @@ services:
     build:
       context: ../../fuente/servicio
       dockerfile: ../../despliegue/imagen/Dockerfile
-    container_name: espinoza-roman-nucleo
+    container_name: campos-martinez-nucleo
     ports:
       - "9137:8137"
     environment:
@@ -28,7 +28,7 @@ services:
       - enlace
   boveda:
     image: mariadb:11.4
-    container_name: espinoza-roman-boveda
+    container_name: campos-martinez-boveda
     environment:
       MARIADB_ROOT_PASSWORD: root123
       MARIADB_DATABASE: semilla
