@@ -1,0 +1,57 @@
+services:
+  nucleo:
+    build:
+      context: ../../fuente/servicio
+      dockerfile: ../../despliegue/imagen/Dockerfile
+    container_name: espinoza-roman-nucleo
+    ports:
+      - "9137:8137"
+    environment:
+      APP_PORT: "8137"
+      DB_HOST: boveda
+      DB_PORT: "3306"
+      DB_USER: usuario
+      DB_PASSWORD: clave123
+      DB_NAME: semilla
+    depends_on:
+      boveda:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - php -r 'exit((int)(@file_get_contents("http://127.0.0.1:8137/health")===false));'
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - enlace
+  boveda:
+    image: mariadb:11.4
+    container_name: espinoza-roman-boveda
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: semilla
+      MARIADB_USER: usuario
+      MARIADB_PASSWORD: clave123
+    volumes:
+      - registros:/var/lib/mysql
+      - ../datos/semilla.sql:/docker-entrypoint-initdb.d/semilla.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    networks:
+      - enlace
+networks:
+  enlace:
+    driver: bridge
+
+volumes:
+  registros:
+
+
+
+
